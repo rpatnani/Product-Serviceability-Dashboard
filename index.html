@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Serviceability Dashboard</title>
+    <link rel="stylesheet" href="https://unpkg.com/carbon-components@10.58.0/css/carbon-components.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+</head>
+<body>
+    <div class="bx--content">
+        <header class="dashboard-header">
+            <h1 class="dashboard-title">Product Serviceability Dashboard</h1>
+            <p class="dashboard-subtitle">Real-time Product Tracking &amp; Release Highlights</p>
+        </header>
+
+        <div class="config-section">
+            <h2>⚙️ Configuration</h2>
+            <div class="config-form">
+                <div class="form-group">
+                    <label for="apiToken">Monday.com API Token:</label>
+                    <input type="password" id="apiToken" placeholder="Enter your API token">
+                </div>
+                <div class="form-group">
+                    <label for="boardId">Board ID:</label>
+                    <input type="text" id="boardId" value="6642841355">
+                </div>
+                <button id="loadData" class="btn-primary">Load Dashboard Data</button>
+                <button id="refreshData" class="btn-secondary">Refresh Data</button>
+                <button id="quickExportMOR" class="btn-export-quick">📊 Quick Export MOR Report</button>
+            </div>
+            <div id="status" class="status-message"></div>
+        </div>
+
+        <div id="dashboardContent" class="dashboard-content" style="display: none;">
+
+            <!-- MOR Report Section -->
+            <div class="mor-report-section">
+                <div class="mor-header">
+                    <h2>📊 Monthly Operating Review (MOR) Report</h2>
+                    <div class="export-buttons">
+                        <button id="exportReport" class="btn-export">📄 Export to Text</button>
+                        <button id="exportPowerPoint" class="btn-export btn-powerpoint">📊 Export to PowerPoint</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. Last Month Changes/Updates -->
+            <div class="delta-section">
+                <h2>📈 Last Month Changes/Updates</h2>
+                <div class="delta-summary">
+                    <div class="delta-total-card">
+                        <h3>Total Changes</h3>
+                        <p class="delta-total-number" id="deltaTotalChanges">0</p>
+                    </div>
+                </div>
+                <h3 style="margin-top: 20px; color: #666;">Per Product Breakdown</h3>
+                <div id="deltaPerProduct" class="delta-per-product"></div>
+            </div>
+
+            <!-- 2. Total Items in Each State -->
+            <div class="state-section">
+                <h2>📊 Total Items in Each State</h2>
+                <div class="state-summary">
+                    <h3>Overall Status Distribution</h3>
+                    <div id="totalStateDistribution" class="state-cards"></div>
+                </div>
+                <h3 style="margin-top: 20px; color: #666;">Per Product Status Distribution</h3>
+                <div id="statePerProduct" class="state-per-product"></div>
+            </div>
+
+            <!-- 3. Top 3 Highlights of the Month -->
+            <div class="highlights-section">
+                <h2>🌟 Top 3 Highlights of the Month</h2>
+                <p class="section-description">Based on delivered items with highest impact</p>
+                <div id="monthlyHighlights" class="highlights-content"></div>
+            </div>
+
+            <!-- Additional Analytics -->
+            <div class="additional-section">
+                <h2>📈 Additional Analytics</h2>
+                <div class="delta-cards">
+                    <div class="delta-card added">
+                        <div class="delta-icon">➕</div>
+                        <div class="delta-content">
+                            <h3>New Items Added</h3>
+                            <p class="delta-number" id="deltaAdded">0</p>
+                        </div>
+                    </div>
+                    <div class="delta-card delivered">
+                        <div class="delta-icon">✅</div>
+                        <div class="delta-content">
+                            <h3>Items Delivered</h3>
+                            <p class="delta-number" id="deltaDelivered">0</p>
+                        </div>
+                    </div>
+                    <div class="delta-card cancelled">
+                        <div class="delta-icon">❌</div>
+                        <div class="delta-content">
+                            <h3>Items Cancelled</h3>
+                            <p class="delta-number" id="deltaCancelled">0</p>
+                        </div>
+                    </div>
+                    <div class="delta-card modified">
+                        <div class="delta-icon">🔄</div>
+                        <div class="delta-content">
+                            <h3>Items Modified</h3>
+                            <p class="delta-number" id="deltaModified">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Per Product Serviceability -->
+            <div class="products-section">
+                <h2>📦 Product Serviceability Overview</h2>
+                <div id="productCards" class="product-cards-grid"></div>
+            </div>
+
+        </div>
+
+        <!-- Detailed Charts -->
+        <div class="charts-section">
+            <h2>📊 Analytics &amp; Trends</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Status Distribution Across Products</h3>
+                    <canvas id="statusChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Monthly Delivery Trend</h3>
+                    <canvas id="deliveryTrendChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Product Completion Rate</h3>
+                    <canvas id="completionChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Items by Product</h3>
+                    <canvas id="productItemsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Items Table -->
+        <div class="table-container">
+            <h3>📋 All Serviceability Items</h3>
+            <div class="filter-controls">
+                <select id="productFilter">
+                    <option value="all">All Products</option>
+                </select>
+                <select id="statusFilter">
+                    <option value="all">All Statuses</option>
+                </select>
+            </div>
+            <div id="itemsTable"></div>
+        </div>
+    </div>
+
+    <script src="js/monday-api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
